@@ -19,6 +19,26 @@ public static class Host
 {
     public static string Name => OperatingSystem.IsWindows() ? "Windows" : OperatingSystem.IsMacOS() ? "Mac" : "Linux";
     public static string Uat(string engine, string? host = null) => Path.Combine(engine, "Engine", "Build", "BatchFiles", (host ?? Name) == "Windows" ? "RunUAT.bat" : "RunUAT.sh");
+    // True if an Unreal Editor may have this project open; editors with another project open don't block packaging.
+    // An editor whose command line can't be read or names no .uproject counts as a match, so we only ever err toward blocking.
+    public static bool EditorHasProject(string project)
+    {
+        var editors = Process.GetProcessesByName("UnrealEditor"); var pids = editors.Select(e => e.Id).ToList(); foreach (var e in editors) e.Dispose();
+        if (pids.Count == 0) return false;
+        var lines = OperatingSystem.IsWindows()
+            ? Capture("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "Get-CimInstance Win32_Process -Filter \"Name='UnrealEditor.exe'\" | ForEach-Object { [string]$_.CommandLine }")
+            : pids.SelectMany(pid => Capture("ps", "-o", "command=", "-p", pid.ToString())).ToList();
+        if (lines.Count < pids.Count) return true; // an editor exited or started between calls, or its command line was hidden
+        var name = Path.GetFileName(project);
+        return lines.Any(l => l.Contains(name, StringComparison.OrdinalIgnoreCase) || !l.Contains(".uproject", StringComparison.OrdinalIgnoreCase));
+    }
+    static List<string> Capture(string file, params string[] args)
+    {
+        var info = new ProcessStartInfo(file) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
+        foreach (var a in args) info.ArgumentList.Add(a);
+        try { using var p = Process.Start(info)!; var output = p.StandardOutput.ReadToEnd(); p.WaitForExit(); return output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(); }
+        catch { return new(); } // can't inspect: caller treats missing lines as "may have the project open"
+    }
     public static void OpenFolder(string path)
     {
         if (!Directory.Exists(path)) throw new IOException("Destination folder does not exist yet.");
@@ -173,8 +193,7 @@ public sealed class BuildRunner
         if (!Path.IsPathFullyQualified(s.Destination)) throw new IOException("Choose an absolute destination folder.");
         if (selected.Count == 0 || selected.Any(p => !p.Enabled)) throw new InvalidOperationException("Select at least one platform supported on this host.");
         if (!new[] { "ASTC", "ETC2", "DXT", "Multi" }.Contains(s.AndroidFlavor)) throw new ArgumentException("Invalid Android format.");
-        var editors = Process.GetProcessesByName("UnrealEditor"); bool open = editors.Length > 0; foreach (var editor in editors) editor.Dispose();
-        if (open) throw new InvalidOperationException("Save and close Unreal Editor before packaging.");
+        if (Host.EditorHasProject(s.Project)) throw new InvalidOperationException("Save and close the Unreal Editor that has this project open before packaging.");
         var root = Path.GetDirectoryName(s.Project)!; var builds = Path.Combine(root, "Builds"); Directory.CreateDirectory(builds); Directory.CreateDirectory(s.Destination);
         using var projectLock = new FileStream(Path.Combine(builds, ".PackageBoth.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         using var destinationLock = new FileStream(Path.Combine(s.Destination, ".PackagingDestination.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);

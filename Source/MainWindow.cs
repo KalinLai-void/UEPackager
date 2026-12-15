@@ -53,7 +53,7 @@ public sealed class MainWindow : Window
         side.Children.Add(new TextBlock { Text = "Drag a platform name or use ↑ / ↓.\n\nHost: " + Host.Name, TextWrapping = TextWrapping.Wrap, FontSize = 12 });
         platformArea.Children.Add(side); platformGroup.Children.Add(platformArea); Grid.SetRow(platformGroup, 2); root.Children.Add(platformGroup);
         var output = PathField("Destination (default: project / Builds)", destination, () => BrowseFolder(destination), 3, Button("Use project Builds", DefaultDestination)); root.Children.Add(output);
-        var hint = new TextBlock { Text = "Missing folders are created automatically. Save and close Unreal Editor before packaging.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DimGray }; Grid.SetRow(hint, 4); root.Children.Add(hint);
+        var hint = new TextBlock { Text = "Missing folders are created automatically. Save and close the Unreal Editor that has this project open before packaging.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DimGray }; Grid.SetRow(hint, 4); root.Children.Add(hint);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         actions.Children.Add(Button("Start packaging", () => Start(false))); actions.Children.Add(Button("Check setup", () => Start(true)));
         stop.Click += async (_, _) => await StopBuild(); actions.Children.Add(stop);

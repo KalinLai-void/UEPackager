@@ -43,7 +43,7 @@ Extract the entire archive before launching.
 3. **Choose target platforms.** Check the platforms you want to package. Drag platform names, use the row arrows, or select a platform and use **Move up** / **Move down** to set the order. Checked platforms run from top to bottom.
 4. **Choose Android textures, if applicable.** Select ASTC (default), ETC2, DXT, or Multi.
 5. **Set the destination.** The default is `<project>/Builds`. Missing folders are created automatically. Changing projects resets the destination; **Use project Builds** restores the default.
-6. **Save and close Unreal Editor.** Save your project before packaging.
+6. **Save and close the Unreal Editor for this project.** Editors with other projects open can stay open.
 7. **Check setup.** Run the preflight check to catch setup issues. This does not perform a build or guarantee that all SDK and signing requirements are satisfied.
 8. **Start packaging.** Watch platform statuses and the log output. Use **Open destination** to view the generated files.
 
