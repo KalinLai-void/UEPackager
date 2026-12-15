@@ -167,7 +167,9 @@ public sealed class BuildRunner
         lock (gate) { stopped = true; if (process is null || process.HasExited) return; if (job != null) job.Stop(); else process.Kill(entireProcessTree: true); }
     }
     void CheckStop() { if (Stopped) throw new OperationCanceledException(); }
-    public static string[] Arguments(Settings s, Platform p) => new[] { "BuildCookRun", "-project=" + s.Project, "-noP4", "-platform=" + p.Id, "-clientconfig=Development", "-ubtargs=-DisableUnity -NoUBA", "-build", "-cook", "-stage", "-pak", "-package", "-archive", "-archivedirectory=" + Path.Combine(s.Destination, p.Folder), "-utf8output", "-unattended" }.Concat(p.Id == "Android" ? ["-cookflavor=" + s.AndroidFlavor] : Array.Empty<string>()).ToArray();
+    // -NoHotReloadFromIDE: UBT's Live Coding guard keys on the shared engine UnrealEditor.exe, so an editor open on another
+    // project blocks this project's editor build. Safe because Run() refuses when an editor has this project open.
+    public static string[] Arguments(Settings s, Platform p) => new[] { "BuildCookRun", "-project=" + s.Project, "-noP4", "-platform=" + p.Id, "-clientconfig=Development", "-ubtargs=-DisableUnity -NoUBA -NoHotReloadFromIDE","-build", "-cook", "-stage", "-pak", "-package", "-archive", "-archivedirectory=" + Path.Combine(s.Destination, p.Folder), "-utf8output", "-unattended" }.Concat(p.Id == "Android" ? ["-cookflavor=" + s.AndroidFlavor] : Array.Empty<string>()).ToArray();
     public static ProcessStartInfo StartInfo(Settings s, Platform p, string? host = null)
     {
         host ??= Host.Name;

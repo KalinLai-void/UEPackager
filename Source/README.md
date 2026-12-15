@@ -60,7 +60,7 @@ Platform statuses include **Waiting**, **Running**, **Completed**, **Failed**, *
 
 ### Build configuration
 
-Packaging uses **Development** configuration with build, cook, stage, pak, package, and archive enabled, plus `DisableUnity` and `NoUBA`. Maps, CPU architectures, signing, remote Mac configuration, and other Unreal packaging options come from your project's settings.
+Packaging uses **Development** configuration with build, cook, stage, pak, package, and archive enabled, plus `DisableUnity`, `NoUBA` and `NoHotReloadFromIDE` (so an editor open on another project does not block the build). Maps, CPU architectures, signing, remote Mac configuration, and other Unreal packaging options come from your project's settings.
 
 Available platform extensions are discovered from the selected engine. Console targets require authorized platform extensions and SDKs. Windows runs `RunUAT.bat`; macOS and Linux run `RunUAT.sh` through Bash.
 
